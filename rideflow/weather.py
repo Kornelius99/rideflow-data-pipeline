@@ -7,7 +7,7 @@ from pathlib import Path
 import requests
 
 URL = "https://archive-api.open-meteo.com/v1/archive"
-CACHE = Path(".cache/weather")
+CACHE = Path(__file__).resolve().parent.parent / ".cache" / "weather"  # absolute: workers run from any folder
 
 
 def get_with_retry(params, attempts=4, backoff=2.0):

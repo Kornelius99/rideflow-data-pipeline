@@ -5,6 +5,7 @@ If anything fails, the transaction rolls back and the table is untouched.
 """
 import csv
 import json
+import os
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -13,7 +14,8 @@ from psycopg.types.json import Jsonb
 from rideflow.db import connect
 from rideflow.weather import fetch_hourly_rows
 
-LANDING = Path("landing")
+# absolute path: Airflow workers do not start in the project folder
+LANDING = Path(os.environ.get("RIDEFLOW_LANDING", Path(__file__).resolve().parent.parent / "landing"))
 CITIES = {"New York": (40.71, -74.01), "Chicago": (41.88, -87.63), "Austin": (30.27, -97.74)}
 
 DDL = """

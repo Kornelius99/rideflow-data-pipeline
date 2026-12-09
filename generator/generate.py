@@ -15,6 +15,7 @@ usage: python -m generator.generate --start 2026-11-01 --end 2026-11-30
 import argparse
 import csv
 import json
+import os
 import random
 import uuid
 from datetime import date, datetime, timedelta, timezone
@@ -23,7 +24,7 @@ from zoneinfo import ZoneInfo
 
 from rideflow.weather import fetch_hourly
 
-LANDING = Path("landing")
+LANDING = Path(os.environ.get("RIDEFLOW_LANDING", Path(__file__).resolve().parent.parent / "landing"))
 CITIES = {  # name: (tz, lat, lon, base trips per hour, base fare per km)
     "New York": ("America/New_York", 40.71, -74.01, 30, 2.10),
     "Chicago": ("America/Chicago", 41.88, -87.63, 18, 1.80),
