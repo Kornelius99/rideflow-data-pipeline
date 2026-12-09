@@ -29,7 +29,14 @@ def get_with_retry(params, attempts=4, backoff=2.0):
 def fetch_hourly_rows(city, lat, lon, start: date, end: date):
     """Return [{'city', 'ts_utc', 'precip_mm', 'temp_c'}] for every hour, UTC."""
     CACHE.mkdir(parents=True, exist_ok=True)
-    f = CACHE / f"{city.replace(' ', '_')}_{start}_{end}.json"
+    key = city.replace(" ", "_")
+    f = CACHE / f"{key}_{start}_{end}.json"
+    # Reuse any cached download that already covers this window (one API call per month, not per day)
+    for g in sorted(CACHE.glob(f"{key}_*.json")):
+        s, e = g.stem[len(key) + 1:].split("_")
+        if s <= str(start) and str(end) <= e:
+            f = g
+            break
     if f.exists():
         js = json.loads(f.read_text())
     else:
@@ -38,7 +45,8 @@ def fetch_hourly_rows(city, lat, lon, start: date, end: date):
         f.write_text(json.dumps(js))
     h = js["hourly"]
     return [{"city": city, "ts_utc": t, "precip_mm": p or 0.0, "temp_c": tc}
-            for t, p, tc in zip(h["time"], h["precipitation"], h["temperature_2m"], strict=True)]
+            for t, p, tc in zip(h["time"], h["precipitation"], h["temperature_2m"], strict=True)
+            if str(start) <= t[:10] <= str(end)]
 
 
 def fetch_hourly(city, lat, lon, start, end):

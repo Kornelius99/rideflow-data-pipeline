@@ -93,7 +93,8 @@ def generate(start: date, end: date, seed=42, n_riders=6000):
     write_csv(LANDING / "riders" / "riders.csv",
               [{"rider_id": f"R{i:05d}", "signup_date": (start - timedelta(days=rng.randint(1, 900))).isoformat(),
                 "home_city": rng.choice(list(CITIES))} for i in range(1, n_riders + 1)])
-    rain = {c: fetch_hourly(c, CITIES[c][1], CITIES[c][2], start, end) for c in CITIES}
+    # one download per city, with a day either side so the daily loads never need the API again
+    rain = {c: fetch_hourly(c, CITIES[c][1], CITIES[c][2], start - timedelta(days=1), end + timedelta(days=1)) for c in CITIES}
     late = []  # trips that will arrive in the next file
     d = start
     while d <= end:
